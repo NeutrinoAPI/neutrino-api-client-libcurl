@@ -15,7 +15,7 @@
         "ext-curl": "*",
         "ext-json": "*"
     },
-    "version": "4.7.1",
+    "version": "4.7.5",
     "description": "Neutrino API PHP client using the libcURL extension",
     "license": "MIT",
     "homepage": "https://www.neutrinoapi.com/",

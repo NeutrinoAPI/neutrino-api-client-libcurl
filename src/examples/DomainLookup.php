@@ -7,7 +7,9 @@ $neutrinoAPIClient = new NeutrinoAPI\NeutrinoAPIClient("<your-user-id>", "<your-
 
 $params = array(
 
-    // A domain name, hostname, FQDN, URL, HTML link or email address to lookup
+    // A domain name, hostname, FQDN, URL, HTML link or email address to lookup. For internationalized
+    // domain names (IDNs) this field will accept either punycode or the raw unicode domain name, the
+    // API will always automatically return IDNs encoded into punycode
     "host" => "neutrinoapi.com",
 
     // For domains that we have never seen before then perform various live checks and realtime
@@ -42,9 +44,18 @@ if ($apiResponse->isOK()) {
     // The primary domain of the DNS provider for this domain
     echo "dns-provider: ", var_export($data['dns-provider'], true), "\n";
     
-    // The primary domain name excluding any subdomains. This is also referred to as the second-level
-    // domain (SLD)
+    // The primary domain name excluding any subdomains. This is also commonly referred to as the
+    // second-level domain (SLD), the registrable domain, the root domain or the eTLD+1
     echo "domain: ", var_export($data['domain'], true), "\n";
+    
+    // The effective top-level domain (eTLD). Usually the same as the TLD but will differ when a domain
+    // is on the public suffix list (PSL) and acts as a TLD for registrable domains (for example
+    // github.io is an eTLD)
+    echo "etld: ", var_export($data['etld'], true), "\n";
+    
+    // The ISO date this domain is due to expire. An empty value indicates we could not reliably
+    // determine the date
+    echo "expiry-date: ", var_export($data['expiry-date'], true), "\n";
     
     // The fully qualified domain name (FQDN)
     echo "fqdn: ", var_export($data['fqdn'], true), "\n";
@@ -73,6 +84,18 @@ if ($apiResponse->isOK()) {
     // no valid MX records
     echo "mail-provider: ", var_export($data['mail-provider'], true), "\n";
     
+    // The status of the domains mail configuration, possible values are:
+    // • ok - the domain is in working order and can receive email
+    // • invalid - the domain is not a conformant hostname. May contain invalid syntax or characters
+    // • no-service - the domain owner has indicated there is no mail service on the domain (also
+    //   known as the 'Null MX')
+    // • no-mail - the domain has no valid MX records so cannot receive email
+    // • mx-invalid - MX records contain invalid or non-conformant hostname values
+    // • mx-bogon - MX records point to bogon IP addresses
+    // • resolv-error - MX records do not resolve to any valid IP addresses
+    // • unknown - mail status is currently unknown (the domain may still be pending processing)
+    echo "mail-status: ", var_export($data['mail-status'], true), "\n";
+    
     // The domains estimated global traffic rank with the highest rank being 1. A value of 0 indicates
     // the domain is currently ranked outside of the top 1M of domains
     echo "rank: ", var_export($data['rank'], true), "\n";
@@ -81,11 +104,20 @@ if ($apiResponse->isOK()) {
     // we could not reliably determine the date
     echo "registered-date: ", var_export($data['registered-date'], true), "\n";
     
-    // The IANA registrar ID (0 if no registrar ID was found)
+    // True if the registrar is an officially IANA accredited registrar
+    echo "registrar-accredited: ", var_export($data['registrar-accredited'], true), "\n";
+    
+    // The ISO 2-letter country code where the registrar is located
+    echo "registrar-country-code: ", var_export($data['registrar-country-code'], true), "\n";
+    
+    // The IANA registrar ID (0 if no official IANA registrar ID exists)
     echo "registrar-id: ", var_export($data['registrar-id'], true), "\n";
     
     // The name of the domain registrar owning this domain
     echo "registrar-name: ", var_export($data['registrar-name'], true), "\n";
+    
+    // The main website URL for the registrar
+    echo "registrar-website: ", var_export($data['registrar-website'], true), "\n";
     
     // An array of objects containing details on which specific blocklist sensors have detected this
     // domain
@@ -108,12 +140,25 @@ if ($apiResponse->isOK()) {
     echo "tld: ", var_export($data['tld'], true), "\n";
     
     // For a country code top-level domain (ccTLD) this will contain the associated ISO 2-letter country
-    // code
+    // code. For non-ccTLD domains this field will always be empty
     echo "tld-cc: ", var_export($data['tld-cc'], true), "\n";
     
     // True if a valid domain was found. For a domain to be considered valid it must be registered and
     // have valid DNS NS records
     echo "valid: ", var_export($data['valid'], true), "\n";
+    
+    // The primary domain of the website hosting provider for this domain. An empty value indicates the
+    // domain has no active website provider
+    echo "website-provider: ", var_export($data['website-provider'], true), "\n";
+    
+    // The status of the domains website configuration, possible values are:
+    // • ok - the domain has a valid and working website
+    // • no-http - the domain has website records but the HTTP servers are unresponsive or dead
+    // • no-ip - the domain has no valid A or AAAA website records
+    // • bogon-ip - the domains website records point to bogon or invalid IP addresses
+    // • parked - the domain has a working website but indicates it is currently parked or for sale
+    // • unknown - website status is currently unknown (the domain may still be pending processing)
+    echo "website-status: ", var_export($data['website-status'], true), "\n";
 } else {
     error_log(sprintf("API Error: %s, Error Code: %d, HTTP Status Code: %d", $apiResponse->getErrorMessage(), $apiResponse->getErrorCode(), $apiResponse->getStatusCode()));
     if (strlen($apiResponse->getErrorCause()) > 0) {

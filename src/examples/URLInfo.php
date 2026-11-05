@@ -51,7 +51,7 @@ if ($apiResponse->isOK()) {
     // The HTTP status code this URL responded with. An HTTP status of 0 indicates a network level issue
     echo "http-status: ", var_export($data['http-status'], true), "\n";
     
-    // The HTTP status message assoicated with the status code
+    // The HTTP status message associated with the status code
     echo "http-status-message: ", var_export($data['http-status-message'], true), "\n";
     
     // True if an error occurred while loading the URL. This includes network errors, TLS errors and
@@ -69,7 +69,7 @@ if ($apiResponse->isOK()) {
     // The time taken to load the URL content in seconds
     echo "load-time: ", var_export($data['load-time'], true), "\n";
     
-    // A key-value map of the URL query paramaters
+    // A key-value map of the URL query parameters
     echo "query: ", var_export($data['query'], true), "\n";
     
     // Is this URL actually serving real content

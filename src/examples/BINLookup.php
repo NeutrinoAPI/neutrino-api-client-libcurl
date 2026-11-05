@@ -76,6 +76,10 @@ if ($apiResponse->isOK()) {
     // Is this a prepaid or prepaid reloadable card
     echo "is-prepaid: ", var_export($data['is-prepaid'], true), "\n";
     
+    // Indicates the card can be reloaded with funds. This is mostly useful to distinguish between
+    // non-reloadable and reloadable prepaid card types
+    echo "is-reloadable: ", var_export($data['is-reloadable'], true), "\n";
+    
     // The card issuer
     echo "issuer: ", var_export($data['issuer'], true), "\n";
     

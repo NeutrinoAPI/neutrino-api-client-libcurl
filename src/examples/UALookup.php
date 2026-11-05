@@ -7,35 +7,43 @@ $neutrinoAPIClient = new NeutrinoAPI\NeutrinoAPIClient("<your-user-id>", "<your-
 
 $params = array(
 
-    // The user-agent string to lookup. For client hints use the 'UA' header or the JSON data directly
-    // from 'navigator.userAgentData.brands' or 'navigator.userAgentData.getHighEntropyValues()'
+    // The user-agent string to lookup. For client hints this corresponds to the 'sec-ch-ua' header or
+    // you can also pass the JSON data directly from the
+    // 'navigator.userAgentData.getHighEntropyValues()' JavaScript API
     "ua" => "Mozilla/5.0 (Linux; Android 11; SM-G9980U1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/87.0.4280.101 Mobile Safari/537.36",
 
-    // For client hints this corresponds to the 'UA-Full-Version' header or 'uaFullVersion' from
-    // NavigatorUAData
+    // For client hints this corresponds to the 'sec-ch-ua-full-version' header
     "ua-version" => "",
 
-    // For client hints this corresponds to the 'UA-Platform' header or 'platform' from NavigatorUAData
+    // For client hints this corresponds to the 'sec-ch-ua-platform' header
     "ua-platform" => "",
 
-    // For client hints this corresponds to the 'UA-Platform-Version' header or 'platformVersion' from
-    // NavigatorUAData
+    // For client hints this corresponds to the 'sec-ch-ua-platform-version' header
     "ua-platform-version" => "",
 
-    // For client hints this corresponds to the 'UA-Mobile' header or 'mobile' from NavigatorUAData
+    // For client hints this corresponds to the 'sec-ch-ua-mobile' header
     "ua-mobile" => "",
 
-    // For client hints this corresponds to the 'UA-Model' header or 'model' from NavigatorUAData. You
-    // can also use this parameter to lookup a device directly by its model name, model code or hardware
-    // code, on android you can get the model name from:
+    // For client hints this corresponds to the 'sec-ch-ua-model' header. You can also use this
+    // parameter to lookup a device directly by its model name, model code or hardware code, on android
+    // you can get the model name from:
     // https://developer.android.com/reference/android/os/Build.html#MODEL
     "device-model" => "",
 
-    // This parameter is only used in combination with 'device-model' when doing direct device lookups
-    // without any user-agent data. Set this to the brand or manufacturer name, this is required for
-    // accurate device detection with ambiguous model names. On android you can get the device brand
-    // from: https://developer.android.com/reference/android/os/Build#MANUFACTURER
-    "device-brand" => ""
+    // This parameter is only used in combination with 'device-model' for direct device lookups without
+    // any user-agent data. Set this to the brand or manufacturer name, this is required for accurate
+    // device detection with ambiguous model names. On android you can get the device brand from:
+    // https://developer.android.com/reference/android/os/Build#MANUFACTURER
+    "device-brand" => "",
+
+    // For client hints this corresponds to the 'sec-ch-ua-arch' header
+    "ua-arch" => "",
+
+    // For client hints this corresponds to the 'sec-ch-ua-bitness' header
+    "ua-bitness" => "",
+
+    // For client hints this corresponds to the 'sec-ch-ua-form-factors' header
+    "ua-form-factors" => ""
 );
 
 $apiResponse = $neutrinoAPIClient->uaLookup($params);
@@ -43,14 +51,32 @@ if ($apiResponse->isOK()) {
     $data = $apiResponse->getData();
     echo "API Response OK: \n";
     
-    // If the client is a web browser which underlying browser engine does it use
+    // For web browsers which underlying browser engine does it use
     echo "browser-engine: ", var_export($data['browser-engine'], true), "\n";
     
-    // If the client is a web browser which year was this browser version released
+    // The web browser name. For Apps/WebViews this will be the name of the underlying browser used,
+    // otherwise this is identical to the 'name' field
+    echo "browser-name: ", var_export($data['browser-name'], true), "\n";
+    
+    // For web browsers which year was this browser version released
     echo "browser-release: ", var_export($data['browser-release'], true), "\n";
+    
+    // For web browsers the ISO date this browser version was released
+    echo "browser-release-date: ", var_export($data['browser-release-date'], true), "\n";
+    
+    // The browsers full version. For Apps/WebViews this will be the full version of the underlying app
+    // browser, otherwise this is identical to the 'version' field
+    echo "browser-version: ", var_export($data['browser-version'], true), "\n";
+    
+    // The browsers major version. For Apps/WebViews this will be the major version of the underlying
+    // app browser, otherwise this is identical to the 'version-major' field
+    echo "browser-version-major: ", var_export($data['browser-version-major'], true), "\n";
     
     // The device brand / manufacturer
     echo "device-brand: ", var_export($data['device-brand'], true), "\n";
+    
+    // The device display height in millimeters
+    echo "device-height-mm: ", var_export($data['device-height-mm'], true), "\n";
     
     // The device display height in CSS 'px'
     echo "device-height-px: ", var_export($data['device-height-px'], true), "\n";
@@ -77,16 +103,32 @@ if ($apiResponse->isOK()) {
     // The device display resolution in physical pixels (e.g. 720x1280)
     echo "device-resolution: ", var_export($data['device-resolution'], true), "\n";
     
+    // The device display width in millimeters
+    echo "device-width-mm: ", var_export($data['device-width-mm'], true), "\n";
+    
     // The device display width in CSS 'px'
     echo "device-width-px: ", var_export($data['device-width-px'], true), "\n";
+    
+    // True if this user agent is from a mobile or desktop app. You can distinguish the app name and
+    // version from the 'name' and 'version-*' fields and the underlying browser/WebView from the
+    // 'browser-*' fields
+    echo "is-app: ", var_export($data['is-app'], true), "\n";
+    
+    // For web browsers is the version up-to-date with the current stable release (+/- one version)
+    echo "is-current: ", var_export($data['is-current'], true), "\n";
     
     // Is this a mobile device (e.g. a phone or tablet)
     echo "is-mobile: ", var_export($data['is-mobile'], true), "\n";
     
-    // Is this a WebView / embedded software client
+    // For chrome/chromium based browsers is this user agent string frozen and requires client hints for
+    // more accurate details. For more information see user-agent reduction and to test a browser for
+    // client hints go to the client hints analyzer test page
+    echo "is-ua-frozen: ", var_export($data['is-ua-frozen'], true), "\n";
+    
+    // Is this a WebView or embedded web browser. This includes mobile and desktop apps using WebViews
     echo "is-webview: ", var_export($data['is-webview'], true), "\n";
     
-    // The client software name
+    // The client software name / user agent name / web browser name
     echo "name: ", var_export($data['name'], true), "\n";
     
     // The full operating system name
@@ -117,10 +159,10 @@ if ($apiResponse->isOK()) {
     // The user agent string
     echo "ua: ", var_export($data['ua'], true), "\n";
     
-    // The client software full version
+    // The user agent software full version
     echo "version: ", var_export($data['version'], true), "\n";
     
-    // The client software major version
+    // The user agent software major version
     echo "version-major: ", var_export($data['version-major'], true), "\n";
 } else {
     error_log(sprintf("API Error: %s, Error Code: %d, HTTP Status Code: %d", $apiResponse->getErrorMessage(), $apiResponse->getErrorCode(), $apiResponse->getStatusCode()));

@@ -36,12 +36,19 @@ if ($apiResponse->isOK()) {
     //   organization
     // • malware - IP is currently involved in distributing or is running malware
     // • spyware - IP is currently involved in distributing or is running spyware
-    // • spider - IP is running a hostile web spider / web crawler
+    // • spider - IP is running a hostile web spider (deprecated but kept for backwards compatibility
+    //   instead use UA/IP lookups for spider detection)
     // • dshield - IP has been flagged as a significant attack source by DShield (dshield.org)
     echo "blocklists: ", var_export($data['blocklists'], true), "\n";
     
     // The CIDR address for this listing (only set if the IP is listed)
     echo "cidr: ", var_export($data['cidr'], true), "\n";
+    
+    // The unix time when this IP was first seen on any blocklist
+    echo "first-seen: ", var_export($data['first-seen'], true), "\n";
+    
+    // The ISO date when this IP was first seen on any blocklist
+    echo "first-seen-date: ", var_export($data['first-seen-date'], true), "\n";
     
     // The IP address
     echo "ip: ", var_export($data['ip'], true), "\n";
@@ -71,7 +78,8 @@ if ($apiResponse->isOK()) {
     // IP address is hosting a spam bot, comment spamming or any other spamming type software
     echo "is-spam-bot: ", var_export($data['is-spam-bot'], true), "\n";
     
-    // IP is running a hostile web spider / web crawler
+    // IP is running a hostile web spider (deprecated but kept for backwards compatibility instead use
+    // UA/IP lookups for spider detection)
     echo "is-spider: ", var_export($data['is-spider'], true), "\n";
     
     // IP is involved in distributing or is running spyware
@@ -86,6 +94,9 @@ if ($apiResponse->isOK()) {
     // The unix time when this IP was last seen on any blocklist. IPs are automatically removed after 7
     // days therefor this value will never be older than 7 days
     echo "last-seen: ", var_export($data['last-seen'], true), "\n";
+    
+    // The ISO date when this IP was last seen on any blocklist
+    echo "last-seen-date: ", var_export($data['last-seen-date'], true), "\n";
     
     // The number of blocklists the IP is listed on
     echo "list-count: ", var_export($data['list-count'], true), "\n";
@@ -105,6 +116,10 @@ if ($apiResponse->isOK()) {
         echo "    id: ", var_export($sensorsItem['id'], true), "\n";
         echo "\n";
     }
+    
+    // The total number of times this IP has been detected by any sensor, higher numbers indicate higher
+    // levels of malicious activity
+    echo "total-hits: ", var_export($data['total-hits'], true), "\n";
 } else {
     error_log(sprintf("API Error: %s, Error Code: %d, HTTP Status Code: %d", $apiResponse->getErrorMessage(), $apiResponse->getErrorCode(), $apiResponse->getStatusCode()));
     if (strlen($apiResponse->getErrorCause()) > 0) {

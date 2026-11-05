@@ -14,7 +14,7 @@ $params = array(
     "longitude" => "174.7775229",
 
     // The language to display results in, available languages are:
-    // • de, en, es, fr, it, pt, ru
+    // • ar, de, en, es, fr, it, ja, nl, pt, ru, zh
     "language-code" => "en",
 
     // The zoom level to respond with:
@@ -23,7 +23,10 @@ $params = array(
     // • city - the city level
     // • state - the state level
     // • country - the country level
-    "zoom" => "address"
+    "zoom" => "address",
+
+    // Reverse lookup by a geohash instead of using latitude and longitude
+    "geohash" => ""
 );
 
 $apiResponse = $neutrinoAPIClient->geocodeReverse($params);
@@ -31,14 +34,40 @@ if ($apiResponse->isOK()) {
     $data = $apiResponse->getData();
     echo "API Response OK: \n";
     
-    // The complete address using comma-separated values
+    // The full address string using comma-separated values, use 'postal-address' for the address string
+    // formatted using country/region specific rules
     echo "address: ", var_export($data['address'], true), "\n";
     
-    // The components which make up the address such as road, city, state, etc
+    // The components which make up the address such as road, city, state, etc. These are country/region
+    // specific values, use 'address-structured' for a strict address structure which is the same for
+    // all locations globally
     echo "address-components: ", var_export($data['address-components'], true), "\n";
+    
+    // Structure of address-structured
+    echo "address-structured: ", var_export($data['address-structured'], true), "\n";
+    
+    // The detected building type for the address, possible values are:
+    // • none - no building type was detected for this location
+    // • house - a residential house/property
+    // • apartment - a residential apartment complex
+    // • office - a commercial/business office
+    // • accommodation - a hotel/motel or other type of accommodation
+    // • education - a school or university
+    // • food - a restaurant or place where food can be purchased
+    // • shop - a shop selling any type of goods
+    // • attraction - an attraction such as theme parks or tourist activities
+    // • medical - a hospital or other medical facility
+    // • transport - a transportation building such as a bus or train depot
+    // • commercial - a commercial/industrial building
+    // • government - a government or military facility
+    // • public - a public building such as a townhall or community centre
+    echo "building-type: ", var_export($data['building-type'], true), "\n";
     
     // The city of the location
     echo "city: ", var_export($data['city'], true), "\n";
+    
+    // ISO 2-letter continent code
+    echo "continent-code: ", var_export($data['continent-code'], true), "\n";
     
     // The country of the location
     echo "country: ", var_export($data['country'], true), "\n";
@@ -55,11 +84,19 @@ if ($apiResponse->isOK()) {
     // True if these coordinates map to a real location
     echo "found: ", var_export($data['found'], true), "\n";
     
+    // The location geohash
+    echo "geohash: ", var_export($data['geohash'], true), "\n";
+    
     // The ISO 2-letter language code for the official language spoken in the country
     echo "language-code: ", var_export($data['language-code'], true), "\n";
     
     // The location latitude
     echo "latitude: ", var_export($data['latitude'], true), "\n";
+    
+    // Map containing any external metadata linked to the location. Currently supports the following
+    // values which are only set if known: website-url, phone-number, org-name, wikipedia-title,
+    // wikidata-entity
+    echo "location-profile: ", var_export($data['location-profile'], true), "\n";
     
     // Array of strings containing any location tags associated with the address. Tags are additional
     // pieces of metadata about a specific location, there are thousands of different tags. Some
